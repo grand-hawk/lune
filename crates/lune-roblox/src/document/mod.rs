@@ -339,3 +339,34 @@ impl TryFrom<(DocumentFormat, WeakDom)> for Document {
         Ok(Self { kind, format, dom })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use rbx_dom_weak::{types::Variant, ustr};
+
+    use super::*;
+
+    // A `Folder` with its `Tags` stored as a SharedString, as modern Studio
+    // does. Upstream rbx_binary 2.0.1 fails to read this; see vendor/rbx_binary.
+    const TAGS_AS_SHARED_STRING: &[u8] = include_bytes!("test_files/tags-as-sharedstring.rbxm");
+
+    #[test]
+    fn reads_tags_stored_as_shared_string() {
+        let document = Document::from_bytes(TAGS_AS_SHARED_STRING, DocumentKind::Model)
+            .expect("binary model with a SharedString-encoded Tags property should deserialize");
+
+        let root_children = document.dom.root().children();
+        assert_eq!(root_children.len(), 1, "expected a single root instance");
+
+        let folder = document.dom.get_by_ref(root_children[0]).unwrap();
+        assert_eq!(folder.class.as_str(), "Folder");
+
+        match folder.properties.get(&ustr("Tags")) {
+            Some(Variant::Tags(tags)) => {
+                let tags: Vec<&str> = tags.iter().collect();
+                assert_eq!(tags, ["Hello", "World"]);
+            }
+            other => panic!("expected a Tags property, got {other:?}"),
+        }
+    }
+}

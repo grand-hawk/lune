@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 default-members = ["crates/lune"]
+exclude = ["vendor/rbx_binary"]
 members = [
     "crates/lune",
     "crates/lune-roblox",
@@ -33,6 +34,10 @@ members = [
 opt-level = "z"
 strip = true
 lto = true
+
+# Patched to read `Tags` stored as a SharedString; remove once fixed upstream.
+[patch.crates-io]
+rbx_binary = { path = "vendor/rbx_binary" }
 
 # Lints for all crates in the workspace
 #

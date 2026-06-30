@@ -1,0 +1,49 @@
+# Vendored rbx_binary 2.0.1 patched to read `Tags` stored as a SharedString; see
+# src/deserializer/state.rs. Library-only (benches/tests/dev-deps dropped).
+# Remove once the fix lands upstream.
+
+[package]
+edition = "2018"
+name = "rbx_binary"
+version = "2.0.1"
+authors = [
+    "Lucien Greathouse <me@lpghatguy.com>",
+    "Micah Reid <git@dekkonot.com>",
+    "Ken Loeffler <kenloef@gmail.com>",
+]
+build = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Implementation of Roblox's binary model (rbxm) and place (rbxl) file formats"
+homepage = "https://github.com/rojo-rbx/rbx-dom"
+documentation = "https://docs.rs/rbx_binary"
+readme = "README.md"
+license = "MIT"
+repository = "https://github.com/rojo-rbx/rbx-dom.git"
+resolver = "2"
+
+[features]
+unstable_text_format = ["serde"]
+
+[lib]
+name = "rbx_binary"
+path = "src/lib.rs"
+
+[dependencies]
+ahash = "0.8.11"
+log = "0.4.17"
+lz4_flex = "0.11"
+profiling = "1.0.6"
+rbx_dom_weak = "4.1.0"
+rbx_reflection = "6.1.0"
+rbx_reflection_database = "2.0.2"
+thiserror = "1.0.31"
+zstd = "0.13.2"
+
+[dependencies.serde]
+version = "1.0.137"
+features = ["derive"]
+optional = true
